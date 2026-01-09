@@ -32,6 +32,8 @@ export const useStreamingChat = () => {
       wsRef.current = ws;
 
       let metadata = { category: "", sources: [] };
+      let confidenceScore = 0;
+      let evidence = [];
       let assistantMessageId = Date.now() + 1;
 
       ws.onopen = () => {
@@ -54,6 +56,8 @@ export const useStreamingChat = () => {
               text: "",
               category: metadata.category,
               sources: metadata.sources,
+              confidence: 0,
+              evidence: [],
               isStreaming: true,
             },
           ]);
@@ -67,6 +71,34 @@ export const useStreamingChat = () => {
               updated[lastIdx] = {
                 ...updated[lastIdx],
                 text: messageBufferRef.current,
+              };
+            }
+            return updated;
+          });
+        } else if (message.type === "confidence") {
+          confidenceScore = message.data.score;
+          // Update confidence score in message
+          setMessages((prev) => {
+            const updated = [...prev];
+            const lastIdx = updated.length - 1;
+            if (updated[lastIdx]?.id === assistantMessageId) {
+              updated[lastIdx] = {
+                ...updated[lastIdx],
+                confidence: confidenceScore,
+              };
+            }
+            return updated;
+          });
+        } else if (message.type === "evidence") {
+          evidence = message.data;
+          // Update evidence in message
+          setMessages((prev) => {
+            const updated = [...prev];
+            const lastIdx = updated.length - 1;
+            if (updated[lastIdx]?.id === assistantMessageId) {
+              updated[lastIdx] = {
+                ...updated[lastIdx],
+                evidence: evidence,
               };
             }
             return updated;

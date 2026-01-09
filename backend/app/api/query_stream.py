@@ -109,12 +109,33 @@ async def websocket_query(websocket: WebSocket):
                 await websocket.send_json({"type": "token", "data": token})
                 full_response += token
         else:
-            # Knowledge question: stream RAG response
+            # Knowledge question: stream RAG response with confidence and evidence
             full_response = ""
-            for token in stream_rag(question, retrieved_chunks):
+            
+            # Get token generator and metadata
+            from app.core.rag_pipeline_stream import stream_rag_with_metadata
+            token_gen, metadata = stream_rag_with_metadata(question, retrieved_chunks)
+            
+            # Stream tokens
+            for token in token_gen:
                 if token:
                     await websocket.send_json({"type": "token", "data": token})
                     full_response += token
+            
+            # Send confidence score
+            await websocket.send_json({
+                "type": "confidence",
+                "data": {
+                    "score": metadata["confidence"],
+                    "num_chunks": metadata["num_chunks_used"]
+                }
+            })
+            
+            # Send evidence snippets
+            await websocket.send_json({
+                "type": "evidence",
+                "data": metadata["evidence"]
+            })
         
         # Log request
         log_request(start_time, question, category)
