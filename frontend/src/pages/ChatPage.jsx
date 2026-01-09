@@ -1,11 +1,11 @@
-import { useChat } from "../hooks/useChat";
+import { useStreamingChat } from "../hooks/useStreamingChat";
 import ChatWindow from "../components/ChatWindow";
 import ChatInput from "../components/ChatInput";
 import FileUpload from "../components/FileUpload";
 
 
 export default function ChatPage() {
-  const { messages, sendMessage, loading } = useChat();
+  const { messages, sendMessage, loading, stopStreaming } = useStreamingChat();
 
   return (
     <div className="chat-page">
@@ -15,7 +15,7 @@ export default function ChatPage() {
       }}/> 
 
       <ChatWindow messages={messages} />
-      <ChatInput onSend={sendMessage} loading={loading} />
+      <ChatInput onSend={sendMessage} loading={loading} onStop={stopStreaming} />
     </div>
   );
 }
